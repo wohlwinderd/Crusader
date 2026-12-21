@@ -139,6 +139,106 @@ function UI.HeaderStrip(f, h)
 	return strip, line
 end
 
+------------------------------------------------------------------------
+-- Holy / ornate trim (main window). Plain colour textures only, so it
+-- works on every client; rotation and additive blending are optional
+-- (pcall) and fall back to a flat square / normal blend.
+------------------------------------------------------------------------
+UI.GOLD_PALE = { 1.00, 0.93, 0.68 }        -- gilt highlight, title text
+UI.HOLY = { 1.00, 0.86, 0.52 }             -- warm Light glow
+UI.ROW_TOP = { 0.150, 0.124, 0.160 }       -- row card, top of the fade
+UI.ROW_BOT = { 0.082, 0.068, 0.098 }       -- and bottom
+
+local function additive(tex)
+	if type(tex.SetBlendMode) == "function" then pcall(tex.SetBlendMode, tex, "ADD") end
+end
+UI.Additive = additive
+
+-- A small gold diamond (rotated square) with a pale core. Returns the
+-- outer texture; the core is outer.core.
+function UI.Diamond(parent, size, layer)
+	size = size or 6
+	local d = parent:CreateTexture(nil, layer or "OVERLAY")
+	d:SetSize(size, size)
+	d:SetColorTexture(UI.GOLD[1], UI.GOLD[2], UI.GOLD[3], 1)
+	if type(d.SetRotation) == "function" then pcall(d.SetRotation, d, math.rad(45)) end
+	local core = parent:CreateTexture(nil, layer or "OVERLAY", nil, 1)
+	core:SetSize(math.max(1, size - 4), math.max(1, size - 4))
+	core:SetPoint("CENTER", d, "CENTER", 0, 0)
+	core:SetColorTexture(UI.GOLD_PALE[1], UI.GOLD_PALE[2], UI.GOLD_PALE[3], 1)
+	if type(core.SetRotation) == "function" then pcall(core.SetRotation, core, math.rad(45)) end
+	d.core = core
+	return d
+end
+
+-- Gilded divider: a gold line that fades out toward both ends with a
+-- diamond in the middle. Returns a 1px-high plain Frame, so callers can
+-- anchor, show and hide it like the old hairline texture.
+function UI.Divider(parent, alpha)
+	local a = alpha or 0.85
+	local f = CreateFrame("Frame", nil, parent)
+	f:SetHeight(1)
+	local l = f:CreateTexture(nil, "ARTWORK")
+	l:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+	l:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -5, 0)
+	UI.Gradient(l, UI.GOLD, UI.GOLD, 0, a, "HORIZONTAL")
+	local r = f:CreateTexture(nil, "ARTWORK")
+	r:SetPoint("TOPLEFT", f, "TOP", 5, 0)
+	r:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+	UI.Gradient(r, UI.GOLD, UI.GOLD, a, 0, "HORIZONTAL")
+	f.left, f.right = l, r
+	f.gem = UI.Diamond(f, 5)
+	f.gem:SetPoint("CENTER", f, "CENTER", 0, 0)
+	return f
+end
+
+-- Ornate chrome on top of UI.Skin: a bevelled gilt line inside the rim
+-- (pale top/left, dark bottom/right), gold diamond studs on the corners and
+-- a soft wash of Light falling from the top. Safe to call twice.
+function UI.Ornate(f)
+	if f.crusaderOrnate then return f.crusaderOrnate end
+	local o = {}
+	local function line(p1, x1, y1, p2, x2, y2, w, h, col, a)
+		local t = f:CreateTexture(nil, "BORDER", nil, 2)
+		t:SetColorTexture(col[1], col[2], col[3], a)
+		t:SetPoint(p1, f, p1, x1, y1)
+		t:SetPoint(p2, f, p2, x2, y2)
+		if w then t:SetWidth(w) end
+		if h then t:SetHeight(h) end
+		return t
+	end
+	o.bevel = {
+		line("TOPLEFT", 2, -2, "TOPRIGHT", -2, -2, nil, 1, UI.GOLD_PALE, 0.30),
+		line("TOPLEFT", 2, -2, "BOTTOMLEFT", 2, 2, 1, nil, UI.GOLD_PALE, 0.16),
+		line("BOTTOMLEFT", 2, 2, "BOTTOMRIGHT", -2, 2, nil, 1, { 0, 0, 0 }, 0.55),
+		line("TOPRIGHT", -2, -2, "BOTTOMRIGHT", -2, 2, 1, nil, { 0, 0, 0 }, 0.45),
+	}
+	-- Light from above: additive gold, strongest at the top edge.
+	local light = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+	light:SetAllPoints(f)
+	UI.Gradient(light, UI.HOLY, UI.HOLY, 0.07, 0)
+	additive(light)
+	o.light = light
+	o.studs = {}
+	for _, pt in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+		local d = UI.Diamond(f, 7)
+		d:SetPoint("CENTER", f, pt, 0, 0)
+		o.studs[#o.studs + 1] = d
+	end
+	f.crusaderOrnate = o
+	return o
+end
+
+-- Soft additive halo, e.g. behind a title. Horizontal: bright at the left,
+-- gone at the right.
+function UI.Halo(parent, col, a, layer)
+	local t = parent:CreateTexture(nil, layer or "ARTWORK")
+	col = col or UI.HOLY
+	UI.Gradient(t, col, col, a or 0.22, 0, "HORIZONTAL")
+	additive(t)
+	return t
+end
+
 -- Small bordered label. pill:SetLabel(text, colour) also sizes it to fit.
 function UI.Pill(parent)
 	local p = CreateFrame("Frame", nil, parent)

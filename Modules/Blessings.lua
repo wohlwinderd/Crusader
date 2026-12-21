@@ -1152,9 +1152,22 @@ local function ensureWindow()
 	win:SetSize(WIDTH, 32)
 	win:SetFrameStrata("MEDIUM")
 	UI.Skin(win, 0.96, true)
-	win.headerBg, win.headerLine = UI.HeaderStrip(win, 26)
-	win.title = UI.Text(win, "header")
-	win.title:SetTextColor(UI.PINK[1], UI.PINK[2], UI.PINK[3])
+	UI.Ornate(win)
+	-- Header: warm Light fading into a rose blush, a gilded divider under it,
+	-- a small holy crest and the gilt title with a halo behind them.
+	local oldLine
+	win.headerBg, oldLine = UI.HeaderStrip(win, 26)
+	UI.Gradient(win.headerBg, UI.HOLY, UI.PINK, 0.20, 0.05)
+	oldLine:Hide()
+	win.headerLine = UI.Divider(win, 0.95)
+	win.crest = UI.IconSlot(win, 18)
+	win.crest:SetIcon("Interface\\Icons\\Spell_Holy_HolyBolt")
+	win.halo = UI.Halo(win, UI.HOLY, 0.24)
+	win.halo:SetPoint("LEFT", win.crest, "LEFT", -4, 0)
+	win.halo:SetSize(120, 18)
+	win.title = UI.Text(win, "title")
+	win.title:SetTextColor(UI.GOLD_PALE[1], UI.GOLD_PALE[2], UI.GOLD_PALE[3])
+	win.title:SetShadowColor(0.35, 0.05, 0.18, 0.9)
 	win.title:SetText("Crusader")
 	win.modePill = UI.Pill(win)
 	win.reagentPill = UI.Pill(win)
@@ -1185,9 +1198,7 @@ local function ensureWindow()
 	lp:Hide()
 	win.lockPill = lp
 	-- Gold hairline between the Aura strip and the Blessing section.
-	win.sep = win:CreateTexture(nil, "ARTWORK")
-	win.sep:SetHeight(1)
-	win.sep:SetColorTexture(UI.GOLD[1], UI.GOLD[2], UI.GOLD[3], 0.45)
+	win.sep = UI.Divider(win, 0.7)
 	win.sep:Hide()
 	-- Plain (non-secure) status card shown instead of rows when "Always show
 	-- window" is on and nobody needs a Blessing.
@@ -1195,8 +1206,17 @@ local function ensureWindow()
 	win.status:SetSize(WIDTH - 12, 24)
 	local sbg = win.status:CreateTexture(nil, "BACKGROUND")
 	sbg:SetAllPoints(win.status)
-	sbg:SetColorTexture(UI.CARD[1], UI.CARD[2], UI.CARD[3], 0.95)
-	UI.Border(win.status, UI.GOLD_DARK, 0.30, 0)
+	UI.Gradient(sbg, UI.ROW_TOP, UI.ROW_BOT, 0.95, 0.95)
+	UI.Border(win.status, UI.GOLD_DARK, 0.55, 0)
+	-- a pool of Light in the middle of the card
+	local glowL = UI.Halo(win.status, UI.HOLY, 0.14, "BORDER")
+	glowL:SetPoint("TOPLEFT", win.status, "TOP", 0, -1)
+	glowL:SetPoint("BOTTOMRIGHT", win.status, "BOTTOMRIGHT", -1, 1)
+	local glowR = win.status:CreateTexture(nil, "BORDER")
+	glowR:SetPoint("TOPLEFT", win.status, "TOPLEFT", 1, -1)
+	glowR:SetPoint("BOTTOMRIGHT", win.status, "BOTTOM", 0, 1)
+	UI.Gradient(glowR, UI.HOLY, UI.HOLY, 0, 0.14, "HORIZONTAL")
+	UI.Additive(glowR)
 	win.status.text = UI.Text(win.status, "normal")
 	win.status.text:SetPoint("CENTER", 0, 0)
 	win.status.text:SetJustifyH("CENTER")
@@ -1222,11 +1242,21 @@ local function ensureWindow()
 		bb.key, bb.isBar = key, true
 		bb.bg = bb:CreateTexture(nil, "BACKGROUND")
 		bb.bg:SetAllPoints(bb)
-		bb.bg:SetColorTexture(UI.CARD_ALT[1], UI.CARD_ALT[2], UI.CARD_ALT[3], 0.95)
-		bb.edges = UI.Border(bb, UI.GOLD_DARK, 0.6, 0)
+		UI.Gradient(bb.bg, { 0.24, 0.19, 0.12 }, UI.ROW_BOT, 0.95, 0.95) -- gilded plate
+		bb.edges = UI.Border(bb, UI.GOLD_DARK, 0.9, 0)
+		bb.sheen = bb:CreateTexture(nil, "BORDER", nil, 2)
+		bb.sheen:SetPoint("TOPLEFT", bb, "TOPLEFT", 1, -1)
+		bb.sheen:SetPoint("TOPRIGHT", bb, "TOPRIGHT", -1, -1)
+		bb.sheen:SetHeight(1)
+		bb.sheen:SetColorTexture(UI.GOLD_PALE[1], UI.GOLD_PALE[2], UI.GOLD_PALE[3], 0.25)
 		bb.label = UI.Text(bb, "small")
-		bb.label:SetPoint("CENTER", bb, "CENTER", 0, 0)
+		bb.label:SetPoint("CENTER", bb, "CENTER", 6, 0)
 		bb.label:SetJustifyH("CENTER")
+		bb.icon = bb:CreateTexture(nil, "ARTWORK")
+		bb.icon:SetSize(12, 12)
+		bb.icon:SetPoint("RIGHT", bb.label, "LEFT", -3, 0)
+		bb.icon:SetTexture(S.Icon(key, false) or S.FALLBACK_ICONS[key])
+		UI.Trim(bb.icon)
 		bb:SetScript("PreClick", onPreClick)
 		UI.Hover(bb, function(self) UI.ShowTooltip(self, self.title or "Crusader", self.tip) end, UI.HideTooltip)
 		win.bar[i] = bb
@@ -1261,6 +1291,16 @@ local function ensureButton(i)
 	b.bg = b:CreateTexture(nil, "BACKGROUND")
 	b.bg:SetAllPoints(b)
 	b.edges = UI.Border(b, UI.GOLD_DARK, 0.30, 0)
+	-- gilt sheen along the top edge of the card
+	b.sheen = b:CreateTexture(nil, "BORDER", nil, 2)
+	b.sheen:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1)
+	b.sheen:SetPoint("TOPRIGHT", b, "TOPRIGHT", -1, -1)
+	b.sheen:SetHeight(1)
+	UI.Gradient(b.sheen, UI.GOLD_PALE, UI.GOLD_PALE, 0.18, 0.02, "HORIZONTAL")
+	-- Light around the picked row
+	b.halo = UI.Halo(b, UI.HOLY, 0.20, "BORDER")
+	b.halo:SetAllPoints(b)
+	b.halo:Hide()
 	b.urgent = b:CreateTexture(nil, "ARTWORK")
 	b.urgent:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 1, 1)
 	b.urgent:SetHeight(2)
@@ -1376,16 +1416,19 @@ end
 -- class-coloured name, the time (only while a Blessing is on), urgency bar.
 -- Missing: the icon is greyed and dimmed, with a coral rim and a small coral x.
 local function paintRow(b, i, r, thr)
-	local card = (i % 2 == 1) and UI.CARD or UI.CARD_ALT
+	-- gradient card; odd rows a touch brighter, the friendly target rose-washed
+	local lift = (i % 2 == 1) and 0.012 or 0
+	local top = { UI.ROW_TOP[1] + lift, UI.ROW_TOP[2] + lift, UI.ROW_TOP[3] + lift }
+	local bot = UI.ROW_BOT
 	if r.isTarget then
-		-- a faint rose wash marks your non-party target
-		b.bg:SetColorTexture(card[1] * 0.85 + UI.PINK[1] * 0.15, card[2] * 0.85 + UI.PINK[2] * 0.15, card[3] * 0.85 + UI.PINK[3] * 0.15, 0.95)
-	else
-		b.bg:SetColorTexture(card[1], card[2], card[3], 0.95)
+		local function rose(c) return { c[1] * 0.80 + UI.PINK[1] * 0.20, c[2] * 0.80 + UI.PINK[2] * 0.20, c[3] * 0.80 + UI.PINK[3] * 0.20 } end
+		top, bot = rose(top), rose(bot)
 	end
+	UI.Gradient(b.bg, top, bot, 0.95, 0.95)
 	local picked = B.selected ~= nil and r.name == B.selected and not r.sample
-	local ec, ea = picked and UI.GOLD or UI.GOLD_DARK, picked and 0.95 or 0.30
+	local ec, ea = picked and UI.GOLD or UI.GOLD_DARK, picked and 0.95 or 0.45
 	for _, ed in ipairs(b.edges) do ed:SetColorTexture(ec[1], ec[2], ec[3], ea) end
+	if b.halo then b.halo:SetShown(picked) end
 	local showKey, showRem = r.key, r.rem
 	if r.otherKey and (r.rem or 0) <= 0 then showKey, showRem = r.otherKey, r.otherRem end
 	b.slot:SetIcon(S.Icon(showKey, r.greater) or S.FALLBACK_ICONS[showKey])
@@ -1465,7 +1508,7 @@ function B.PlaceLockPill(win, WIDTH, M)
 	local titleW = C.Num((win.title.GetStringWidth and win.title:GetStringWidth())) or 56
 	local used = 7 + (C.Num(win.modePill:GetWidth()) or 44) + 4
 	if win.reagentPill:IsShown() then used = used + (C.Num(win.reagentPill:GetWidth()) or 60) + 4 end
-	local room = WIDTH - 9 - titleW - 6 - used - 4
+	local room = WIDTH - (win.titleIndent or 9) - titleW - 6 - used - 4
 	if (C.Num(lp:GetWidth()) or 40) > room then
 		lp:SetLabel(lock == "auto" and "A" or full:sub(1, 1), lock == "auto" and UI.PINK or UI.GOLD)
 		if (C.Num(lp:GetWidth()) or 20) > room then lp:Hide(); win.lockShown = false; return end
@@ -1489,8 +1532,15 @@ function B.Render()
 		win.headerLine:ClearAllPoints()
 		win.headerLine:SetPoint("TOPLEFT", win, "TOPLEFT", 4, -M.header)
 		win.headerLine:SetPoint("TOPRIGHT", win, "TOPRIGHT", -4, -M.header)
+		local midY = -(3 + (M.header - 3) / 2)
+		local crest = math.max(10, M.header - 8)
+		win.crest:SetSize(crest, crest)
+		win.crest:ClearAllPoints()
+		win.crest:SetPoint("LEFT", win, "TOPLEFT", 8, midY)
+		win.halo:SetHeight(M.header - 4)
 		win.title:ClearAllPoints()
-		win.title:SetPoint("LEFT", win, "TOPLEFT", 9, -(3 + (M.header - 3) / 2))
+		win.title:SetPoint("LEFT", win.crest, "RIGHT", 5, 0)
+		win.titleIndent = 8 + crest + 5
 		win.modePill:SetHeight(M.pill)
 		win.reagentPill:SetHeight(M.pill)
 		local pillY = -math.floor(3 + (M.header - 3 - M.pill) / 2 + 0.5) -- pill top, centred in the header
@@ -1536,13 +1586,17 @@ function B.Render()
 				local cast = (not sample) and S.Known(key) and S.CastName(key, false) or nil
 				local bname = S.byKey[key] and S.byKey[key].name or key
 				bb.label:SetText(B.BlessShort(key))
+				bb.icon:SetTexture(S.Icon(key, false) or S.FALLBACK_ICONS[key])
+				UI.Trim(bb.icon)
 				bb.title = bname
 				if cast then
 					bb.row = { name = sel and sel.name or nil, class = sel and sel.class or nil, key = key, greater = false }
 					bb:SetAttribute("type1", "spell")
 					bb:SetAttribute("spell", cast)
 					bb:SetAttribute("unit", sel and sel.unit or "target")
-					bb.label:SetTextColor(UI.GOLD_SOFT[1], UI.GOLD_SOFT[2], UI.GOLD_SOFT[3])
+					bb.label:SetTextColor(UI.GOLD_PALE[1], UI.GOLD_PALE[2], UI.GOLD_PALE[3])
+				if bb.icon.SetDesaturated then pcall(bb.icon.SetDesaturated, bb.icon, false) end
+				bb.icon:SetAlpha(1)
 					bb.tip = { sel and ("Cast on " .. UI.ShortName(sel.name) .. ", instead of the preset.") or "Casts on your target. Right-click a player row to pick someone else.",
 						"One-off pick: it holds while the Blessing lasts." }
 				else
@@ -1551,6 +1605,8 @@ function B.Render()
 					bb:SetAttribute("spell", nil)
 					bb:SetAttribute("unit", nil)
 					bb.label:SetTextColor(0.45, 0.45, 0.45)
+				if bb.icon.SetDesaturated then pcall(bb.icon.SetDesaturated, bb.icon, true) end
+				bb.icon:SetAlpha(0.5)
 					bb.tip = { sample and "Lock the window to use these." or "Not learned yet." }
 				end
 				bb:Show()
