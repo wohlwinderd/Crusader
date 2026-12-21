@@ -1,0 +1,29 @@
+## Interface: 16001
+# Interface 16001 = WoW: Forever 1.60.1 (Blessing rules verified by Lorekeeper on build 1.60.1.71346).
+# If a Forever patch bumps the version (e.g. 1.60.2 -> 16002), update the number above,
+# or tick "Load out of date AddOns" on the character-select AddOns screen.
+# Run  /dump select(4, GetBuildInfo())  in game to see the current interface number.
+# When files are added to this list, fully restart the game: /reload does not load new files.
+## Title: Crusader
+## Notes: Standalone Paladin class addon for WoW: Forever with effortless Blessing management and an Aura strip in one window.
+## Author: Raxxiety
+## Version: 0.4.2
+## X-Website: https://www.twitch.tv/raxxiety
+## X-Build: 1.60.1.71346
+## X-License: GPL-3.0
+## SavedVariables: CrusaderDB
+## SavedVariablesPerCharacter: CrusaderCharDB
+
+Compat.lua
+Base.lua
+Data.lua
+Spells.lua
+Specs.lua
+Changelog.lua
+Commands.lua
+UI.lua
+MinimapButton.lua
+Modules\Blessings.lua
+Modules\Vigil.lua
+Options.lua
+Core.lua
