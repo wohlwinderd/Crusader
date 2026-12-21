@@ -9,6 +9,17 @@ CL.CREDIT = "by Raxxiety  twitch.tv/raxxiety"
 
 CL.ENTRIES = {
 	{
+		version = "0.4.3",
+		date = "December 21, 2026",
+		new = {
+			"New look for the main window: gold bevel and corner diamonds, a soft glow of Light from the top, and a Holy crest with a gold title in the header.",
+			"Gold dividers with a diamond in the middle replace the flat hairlines under the header and the Aura strip.",
+			"Blessing rows are shaded cards with a gold line along the top; the row you picked with right-click glows.",
+			"The Wisdom / Might / Kings buttons are gold-toned and show each Blessing's icon (greyed out until you learn it). The 'All blessed' card sits on a soft glow.",
+			"Sizes and spacing are unchanged. No new files: /reload is enough.",
+		},
+	},
+	{
 		version = "0.4.2",
 		date = "December 17, 2026",
 		new = {

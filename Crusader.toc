@@ -7,7 +7,7 @@
 ## Title: Crusader
 ## Notes: Standalone Paladin class addon for WoW: Forever with effortless Blessing management and an Aura strip in one window.
 ## Author: Raxxiety
-## Version: 0.4.2
+## Version: 0.4.3
 ## X-Website: https://www.twitch.tv/raxxiety
 ## X-Build: 1.60.1.71346
 ## X-License: GPL-3.0

@@ -7,7 +7,7 @@ local ADDON, ns = ...
 local C = ns.Compat
 
 ns.NAME = "Crusader"
-ns.VERSION = "0.4.2"
+ns.VERSION = "0.4.3"
 ns.DB_NAME = ns.NAME .. "DB"
 ns.CHARDB_NAME = ns.NAME .. "CharDB"
 ns.SLASH = { "/crusader", "/cru" }

@@ -2,6 +2,14 @@
 
 Newest first. Mirrors the in-game changelog in `Changelog.lua`.
 
+## v0.4.3 — December 21, 2026
+
+- New look for the main window: gold bevel and corner diamonds, a soft glow of Light from the top, and a Holy crest with a gold title in the header.
+- Gold dividers with a diamond in the middle replace the flat hairlines under the header and the Aura strip.
+- Blessing rows are shaded cards with a gold line along the top; the row you picked with right-click glows.
+- The Wisdom / Might / Kings buttons are gold-toned and show each Blessing's icon (greyed out until you learn it). The 'All blessed' card sits on a soft glow.
+- Sizes and spacing are unchanged. No new files: /reload is enough.
+
 ## v0.4.2 — December 17, 2026
 
 - Changed: the faded opacity is now a 'Fade opacity when not hovered' slider at the bottom of the left column in Options, under 'Low Symbol of Kings warning below'. It matches the other sliders: 0% to 100% in 5% steps, default 30%. The window follows it live, even in combat.
